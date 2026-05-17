@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Checkout - {{ payment.plan.name }}{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); min-height: 80vh;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-lg" style="border-radius: 24px; overflow: hidden;">
+                    <div class="card-header bg-dark text-white p-4 border-0">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <h4 class="mb-0 fw-bold">Payment Checkout</h4>
+                            <span class="badge bg-primary rounded-pill px-3 py-2">Secure Payment</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-5">
+                        <div class="mb-4">
+                            <h5 class="fw-bold mb-3">Order Summary</h5>
+                            <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded-4 mb-2">
+                                <div>
+                                    <span class="d-block text-muted small">Plan</span>
+                                    <span class="fw-bold">{{ payment.plan.name }}</span>
+                                </div>
+                                <div class="text-end">
+                                    <span class="d-block text-muted small">Price</span>
+                                    <span class="fw-bold text-primary fs-4">${{ payment.amount }}</span>
+                                </div>
+                            </div>
+                            <p class="text-muted small">This is a mock payment for demonstration purposes. Any 16-digit card number will be accepted.</p>
+                        </div>
+
+                        <form method="post" action="{% url 'payments:process_mock_payment' payment.id %}">
+                            {% csrf_token %}
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.cardholder_name.id_for_label }}" class="form-label fw-semibold">Cardholder Name</label>
+                                {{ form.cardholder_name }}
+                                {% if form.cardholder_name.errors %}
+                                    <div class="text-danger small mt-1">{{ form.cardholder_name.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.card_number.id_for_label }}" class="form-label fw-semibold">Card Number</label>
+                                {{ form.card_number }}
+                                {% if form.card_number.errors %}
+                                    <div class="text-danger small mt-1">{{ form.card_number.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.expiry_date.id_for_label }}" class="form-label fw-semibold">Expiry Date</label>
+                                    {{ form.expiry_date }}
+                                    {% if form.expiry_date.errors %}
+                                        <div class="text-danger small mt-1">{{ form.expiry_date.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.cvv.id_for_label }}" class="form-label fw-semibold">CVV</label>
+                                    {{ form.cvv }}
+                                    {% if form.cvv.errors %}
+                                        <div class="text-danger small mt-1">{{ form.cvv.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-3 btn-gradient">
+                                    <i class="fas fa-lock me-2"></i> Pay ${{ payment.amount }}
+                                </button>
+                                <a href="{% url 'memberships:plan_detail' payment.plan.slug %}" class="btn btn-link w-100 mt-2 text-decoration-none text-muted">
+                                    Cancel and Return
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <div class="d-flex justify-content-center align-items-center gap-3 text-muted">
+                        <i class="fab fa-cc-visa fa-2x"></i>
+                        <i class="fab fa-cc-mastercard fa-2x"></i>
+                        <i class="fab fa-cc-amex fa-2x"></i>
+                        <i class="fab fa-cc-stripe fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .form-control {
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e2e8f0;
+        transition: all 0.2s;
+    }
+    .form-control:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    }
+    .btn-gradient {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        border: none;
+        box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.39);
+    }
+    .btn-gradient:hover {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.23);
+    }
+</style>
+{% endblock %}
